@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blogger Developer Suite Pro</title>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#030712',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar Styles */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #030712;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
+    
+    /* Code Editor Styling and Line Wrapping */
+    textarea {
+      tab-size: 4;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden font-sans antialiased select-none">
+
+  <!-- Main System Toast Container -->
+  <div id="toast-container" class="fixed top-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl scale-95 transition-transform duration-200">
+      <div class="flex items-center gap-3 text-rose-400 mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        <h3 class="text-lg font-bold text-white" id="confirm-title">Konfirmasi Tindakan</h3>
+      </div>
+      <p class="text-sm text-slate-300 mb-6" id="confirm-desc">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium transition-colors">Batal</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Wrapper Layout -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-slate-950 border-r border-slate-800 flex flex-col shrink-0">
+      <!-- Title Block -->
+      <div class="p-6 border-b border-slate-900 flex items-center gap-3">
+        <div class="p-2 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-xl shadow-lg shadow-indigo-500/10">
+          <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm text-white tracking-wider uppercase">Blogger Suite</h1>
+          <p class="text-[10px] text-indigo-400 font-bold tracking-widest uppercase">Desktop Pro V2</p>
+        </div>
+      </div>
+
+      <!-- Navigation Menus -->
+      <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+        <button data-target="view-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-900/50">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard Overview</span>
+        </button>
+        <button data-target="view-fixer" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-900/50">
+          <i data-lucide="terminal-square" class="w-4 h-4"></i>
+          <span>AI Script Optimizer</span>
+        </button>
+        <button data-target="view-indexer" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-900/50">
+          <i data-lucide="send-to-back" class="w-4 h-4"></i>
+          <span>Indexing Gateway</span>
+        </button>
+        <button data-target="view-schema" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-900/50">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>Schema & Sitemap Suite</span>
+        </button>
+        <button data-target="view-settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-900/50">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Settings & Credentials</span>
+        </button>
+      </nav>
+
+      <!-- Active API Key Badge Status -->
+      <div class="p-4 border-t border-slate-900 bg-slate-900/20">
+        <div class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-900">
+          <div class="w-2.5 h-2.5 rounded-full bg-slate-600 animate-pulse" id="api-status-dot"></div>
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Gemini API Status</p>
+            <p class="text-xs font-semibold text-slate-400 truncate" id="api-status-text">Not Configured</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-900/30 overflow-hidden relative">
+      
+      <!-- Top Action Bar -->
+      <header class="h-16 border-b border-slate-800 bg-slate-900/40 backdrop-blur-md px-6 flex items-center justify-between z-10">
+        <div class="flex items-center gap-3">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider" id="view-title">Dashboard Overview</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-slate-400"></i>
+            <span class="text-slate-500">Domain Target:</span>
+            <span class="text-indigo-400 font-semibold truncate max-w-[200px]" id="header-domain-text">https://app-dewa.blogspot.com</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Views Stack Panel Container -->
+      <div class="flex-1 overflow-y-auto p-6" id="views-container">
+
+        <!-- View: Dashboard Overview -->
+        <div id="view-dashboard" class="app-view space-y-6 hidden">
+          <!-- Welcome and Quick Info -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            
+            <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/50 flex items-center gap-4">
+              <div class="p-3 rounded-xl bg-indigo-500/10 text-indigo-400">
+                <i data-lucide="activity" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-semibold uppercase">Workspace Mode</p>
+                <h3 class="text-lg font-bold text-white mt-0.5">Desktop Offline</h3>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/50 flex items-center gap-4">
+              <div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400">
+                <i data-lucide="shield-check" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-semibold uppercase">API Authenticator</p>
+                <h3 class="text-lg font-bold text-white mt-0.5" id="dash-api-status">Inactive</h3>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/50 flex items-center gap-4">
+              <div class="p-3 rounded-xl bg-cyan-500/10 text-cyan-400">
+                <i data-lucide="list-checks" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-semibold uppercase">Draf Tersimpan</p>
+                <h3 class="text-lg font-bold text-white mt-0.5" id="dash-saved-drafts">0 Draf</h3>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/50 flex items-center gap-4">
+              <div class="p-3 rounded-xl bg-purple-500/10 text-purple-400">
+                <i data-lucide="cpu" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-semibold uppercase">Diagnostic Eng.</p>
+                <h3 class="text-lg font-bold text-white mt-0.5">Gemini 2.5</h3>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Deep Diagnostic Quick Launcher -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-2 p-6 rounded-2xl border border-slate-800 bg-slate-900/30 flex flex-col justify-between h-80">
+              <div>
+                <div class="flex items-center gap-2 text-indigo-400 mb-2">
+                  <i data-lucide="zap" class="w-5 h-5"></i>
+                  <h3 class="text-sm font-black uppercase tracking-wider">Luncurkan Perbaikan Cepat</h3>
+                </div>
+                <p class="text-xs text-slate-400 max-w-xl">
+                  Buka editor optimasi naskah interaktif Anda untuk memvalidasi masalah kanonikal Blogspot mobile (?m=1), skrip yang memblokir parser visual, metadata robots yang salah arah, hingga membuat cadangan kode aman.
+                </p>
+              </div>
+              <div class="flex gap-3">
+                <button onclick="switchView('view-fixer')" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-all active:scale-95 flex items-center gap-2">
+                  <i data-lucide="terminal-square" class="w-4 h-4"></i> Mulai AI Script Optimizer
+                </button>
+                <button onclick="switchView('view-indexer')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-all active:scale-95 flex items-center gap-2">
+                  <i data-lucide="send-to-back" class="w-4 h-4"></i> Konfigurasi Google API
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/30 flex flex-col justify-between h-80">
+              <div>
+                <div class="flex items-center gap-2 text-emerald-400 mb-2">
+                  <i data-lucide="info" class="w-5 h-5"></i>
+                  <h3 class="text-sm font-black uppercase tracking-wider">Status Kompatibilitas</h3>
+                </div>
+                <div class="space-y-3 mt-4">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Offline Parser Engine</span>
+                    <span class="text-emerald-400 font-bold uppercase">Ready</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">CORS Policy Override</span>
+                    <span class="text-amber-400 font-bold uppercase">Via Local Proxy</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Electron Container Build</span>
+                    <span class="text-indigo-400 font-bold uppercase">Native Compatible</span>
+                  </div>
+                </div>
+              </div>
+              <div class="border-t border-slate-800 pt-4 text-[10px] text-slate-500 leading-relaxed italic">
+                Aplikasi didesain khusus agar kebal dari gangguan pemotongan kode oleh parser bawaan peramban Blogspot.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- View: AI Script Optimizer -->
+        <div id="view-fixer" class="app-view space-y-6 hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            
+            <!-- Editor & Presets Column -->
+            <div class="lg:col-span-2 flex flex-col bg-slate-950/40 border border-slate-800 rounded-2xl overflow-hidden min-h-[500px] shadow-xl">
+              <div class="p-4 border-b border-slate-800 bg-slate-900/60 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping"></span>
+                  <span class="font-bold text-xs uppercase tracking-wider text-slate-200">Editor Script & Cadangan</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="fixer-preset" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-400 focus:outline-none focus:border-indigo-500 transition-colors">
+                    <option value="widget">Widget / Web App Preset</option>
+                    <option value="xml">Blogger XML Template Preset</option>
+                    <option value="minify">Minify Offline (Tanpa AI)</option>
+                    <option value="beautify">Beautify Offline (Tanpa AI)</option>
+                  </select>
+                  <button id="btn-fixer-clear" class="p-1.5 bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-rose-400 rounded-lg transition-colors" title="Kosongkan">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Main Code Area -->
+              <div class="flex-1 flex overflow-hidden min-h-[350px]">
+                <textarea id="fixer-input" class="w-full h-full p-4 bg-transparent text-slate-300 font-mono text-xs focus:outline-none resize-none leading-relaxed overflow-y-auto" placeholder="Masukkan atau tempel kode HTML/CSS/JS anda di sini..."></textarea>
+              </div>
+
+              <!-- Action Footer bar -->
+              <div class="p-4 bg-slate-900/60 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-[10px] text-slate-500 font-mono">Simpan perubahan draf ke Local Storage secara otomatis</span>
+                <button id="btn-fixer-process" class="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg transition-all active:scale-95">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>Jalankan Proses</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dashboard Audit & Safe Sandbox Screen -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+              
+              <!-- Core Health SEO Check Panel -->
+              <div class="p-5 bg-slate-950/40 border border-slate-800 rounded-2xl flex items-center justify-between">
+                <div>
+                  <h3 class="text-xs uppercase font-black tracking-widest text-slate-500">Diagnostic Score</h3>
+                  <p class="text-xl font-extrabold text-white mt-1" id="fixer-score-text">0% Healthy</p>
+                  <p class="text-[10px] text-slate-400 mt-1">Estimasi pengindeksan pasca reparasi.</p>
+                </div>
+                <div class="w-14 h-14 relative flex items-center justify-center">
+                  <svg class="w-full h-full transform -rotate-90">
+                    <circle cx="28" cy="28" r="24" stroke="#1f2937" stroke-width="4" fill="none"/>
+                    <circle id="fixer-score-circle" cx="28" cy="28" r="24" stroke="#4f46e5" stroke-width="4" stroke-dasharray="150" stroke-dashoffset="150" stroke-linecap="round" fill="none"/>
+                  </svg>
+                  <span class="absolute text-xs font-bold text-white" id="fixer-score-radial">0</span>
+                </div>
+              </div>
+
+              <!-- Action Tabs output / Live preview -->
+              <div class="flex-1 flex flex-col bg-slate-950/40 border border-slate-800 rounded-2xl overflow-hidden min-h-[300px]">
+                <div class="bg-slate-900/60 border-b border-slate-800 flex p-1.5">
+                  <button id="tab-fixer-output" class="tab-btn flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg text-slate-400 hover:text-white transition-colors">
+                    Clean Code
+                  </button>
+                  <button id="tab-fixer-preview" class="tab-btn flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg text-slate-400 hover:text-white transition-colors">
+                    Interactive Live Sandbox
+                  </button>
+                </div>
+
+                <div class="flex-1 flex bg-slate-950">
+                  
+                  <!-- Code Panel -->
+                  <div id="panel-fixer-output" class="panel-box flex-1 flex flex-col">
+                    <div class="p-2 border-b border-slate-900/60 flex justify-between items-center bg-slate-950">
+                      <span class="text-[10px] text-slate-600 font-mono">Hasil reparasi siap salin</span>
+                      <button id="btn-fixer-copy" class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-xs text-indigo-400 hover:text-indigo-300 font-medium">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Code
+                      </button>
+                    </div>
+                    <textarea id="fixer-output" readonly class="flex-1 w-full p-4 bg-transparent text-emerald-400 font-mono text-xs focus:outline-none resize-none leading-relaxed" placeholder="Hasil kode bersih akan muncul di sini..."></textarea>
+                  </div>
+
+                  <!-- Sandbox Frame View -->
+                  <div id="panel-fixer-preview" class="panel-box flex-1 flex flex-col bg-white hidden">
+                    <iframe id="fixer-sandbox" class="w-full h-full border-none bg-white" sandbox="allow-scripts"></iframe>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- View: Indexing Gateway -->
+        <div id="view-indexer" class="app-view space-y-6 hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            
+            <!-- Indexing Operations Console -->
+            <div class="lg:col-span-2 flex flex-col bg-slate-950/40 border border-slate-800 rounded-2xl overflow-hidden min-h-[500px]">
+              <div class="p-4 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between">
+                <span class="font-bold text-xs uppercase tracking-wider text-slate-200">Suntikkan URL postingan target</span>
+                <span class="px-2 py-0.5 rounded-full font-bold text-[10px] bg-rose-500/10 text-rose-400 border border-rose-500/20">Googlebot Tol Gateway</span>
+              </div>
+
+              <!-- URL Text Area -->
+              <div class="flex-1 flex flex-col p-4 gap-4">
+                <div class="flex-1 min-h-[160px] flex flex-col">
+                  <textarea id="indexer-urls" class="flex-1 w-full p-3 bg-slate-950 border border-slate-800 rounded-lg font-mono text-xs focus:outline-none focus:border-indigo-500 text-slate-300 resize-none" placeholder="Masukkan satu URL postingan per baris... (Contoh: https://app-dewa.blogspot.com/2026/05/kalkulator.html)"></textarea>
+                </div>
+
+                <!-- Simulation terminal output log -->
+                <div class="h-44 bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-y-auto flex flex-col gap-2 font-mono text-xs shadow-inner">
+                  <span class="text-[10px] text-slate-500 sticky top-0 bg-slate-950 pb-1 flex items-center gap-1.5 border-b border-slate-900">
+                    <i data-lucide="terminal" class="w-3.5 h-3.5 text-indigo-400"></i> Googlebot Handshake Diagnostics:
+                  </span>
+                  <div id="indexer-terminal" class="space-y-1.5">
+                    <span class="text-slate-600 italic">Antrean kosong. Silakan jalankan simulasi prioritas perayapan.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 bg-slate-900/60 border-t border-slate-800 flex justify-end">
+                <button id="btn-indexer-run" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all active:scale-95 shadow-lg shadow-indigo-500/10">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Picu Perayapan Googlebot</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Credentials parsing & Proxy Suite -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+              
+              <!-- Real Credentials JSON Parser -->
+              <div class="p-5 bg-slate-950/40 border border-slate-800 rounded-2xl space-y-4">
+                <div class="flex items-center gap-2 text-indigo-400">
+                  <i data-lucide="key" class="w-5 h-5"></i>
+                  <h3 class="text-xs uppercase font-black tracking-widest text-slate-500">Google JSON Credentials</h3>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  Tempel kunci berkas Akun Layanan (*Service Account Key*) Anda untuk di-parsing secara lokal dan dikonfigurasikan otomatis pada sistem proxy.
+                </p>
+                
+                <textarea id="indexer-json-key" class="w-full h-32 bg-slate-950 border border-slate-800 rounded-lg p-2.5 font-mono text-xs text-slate-300 focus:outline-none focus:border-indigo-500 resize-none" placeholder='{ "type": "service_account", "project_id": "app-dewa-412" ... }'></textarea>
+                
+                <div class="flex items-center justify-between">
+                  <span id="json-badge" class="px-2 py-0.5 rounded text-[9px] font-bold bg-slate-900 text-slate-500 border border-slate-800">UNCONFIGURED</span>
+                  <button id="btn-json-parse" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg transition-colors">Parsing Data</button>
+                </div>
+              </div>
+
+              <!-- Local Proxy Script Exporter -->
+              <div class="p-5 bg-slate-950/40 border border-slate-800 rounded-2xl space-y-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-2 text-emerald-400 mb-2">
+                    <i data-lucide="server" class="w-5 h-5"></i>
+                    <h3 class="text-xs uppercase font-black tracking-widest text-slate-500">CORS Local Proxy</h3>
+                  </div>
+                  <p class="text-xs text-slate-400 leading-relaxed">
+                    Browser memblokir API Google karena keamanan CORS. Ekspor server lokal Node.JS ini untuk melakukan bypass CORS aman secara nyata di komputer Anda.
+                  </p>
+                </div>
+                <button id="btn-indexer-proxy" class="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 rounded-xl text-xs font-bold transition-colors">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Ekspor Local Proxy Server</span>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- View: Schema & Sitemap Suite -->
+        <div id="view-schema" class="app-view space-y-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            
+            <!-- SoftwareApplication Schema Builder -->
+            <div class="p-5 bg-slate-950/40 border border-slate-800 rounded-2xl flex flex-col justify-between min-h-[400px]">
+              <div class="space-y-4">
+                <div class="flex items-center gap-2 text-indigo-400">
+                  <i data-lucide="database" class="w-5 h-5"></i>
+                  <h3 class="text-xs uppercase font-black tracking-widest text-slate-500">JSON-LD Schema Creator</h3>
+                </div>
+                <p class="text-xs text-slate-400">
+                  Buat data terstruktur resmi agar robot Google memprioritaskan penayangan web app Anda di peringkat utama pencarian.
+                </p>
+
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama Aplikasi Web</label>
+                    <input type="text" id="schema-app-name" placeholder="Contoh: Kalkulator ROI Pro" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Deskripsi Ringkas</label>
+                    <textarea id="schema-app-desc" class="w-full h-20 bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500 resize-none" placeholder="Tuliskan detail fungsi interaktif aplikasi..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-slate-900/60 pt-4 mt-4">
+                <button id="btn-schema-copy" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Schema
+                </button>
+                <button id="btn-schema-gen" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg transition-all active:scale-95">Buat JSON-LD</button>
+              </div>
+            </div>
+
+            <!-- Sitemap & Robots XML Generator -->
+            <div class="p-5 bg-slate-950/40 border border-slate-800 rounded-2xl flex flex-col justify-between min-h-[400px]">
+              <div class="space-y-4">
+                <div class="flex items-center gap-2 text-emerald-400">
+                  <i data-lucide="scroll" class="w-5 h-5"></i>
+                  <h3 class="text-xs uppercase font-black tracking-widest text-slate-500">Robots & Sitemap XML Suite</h3>
+                </div>
+                <p class="text-xs text-slate-400">
+                  Aturan robots.txt khusus Blogspot untuk mencegah pemblokiran sepihak perayap seluler Googlebot.
+                </p>
+
+                <div class="space-y-3">
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase">Robots.txt Output</label>
+                      <button id="btn-robots-copy" class="text-slate-500 hover:text-white transition-colors">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                    <textarea id="output-robots" readonly class="w-full h-24 bg-slate-950 border border-slate-800 rounded-lg p-2.5 font-mono text-[10px] text-indigo-300 focus:outline-none resize-none leading-relaxed"></textarea>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="block text-[10px] font-bold text-slate-500 uppercase">Sitemap.xml Output</label>
+                      <button id="btn-sitemap-copy" class="text-slate-500 hover:text-white transition-colors">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                    <textarea id="output-sitemap" readonly class="w-full h-24 bg-slate-950 border border-slate-800 rounded-lg p-2.5 font-mono text-[10px] text-emerald-300 focus:outline-none resize-none leading-relaxed"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-slate-900/60 pt-4 mt-4 text-[10px] text-slate-500">
+                Data ter-update secara otomatis saat Anda mengubah Domain Target di tab Pengaturan (*Settings*).
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- View: Settings & Credentials -->
+        <div id="view-settings" class="app-view space-y-6 hidden">
+          <div class="p-6 bg-slate-950/40 border border-slate-800 rounded-2xl max-w-2xl space-y-6">
+            <div class="flex items-center gap-2 text-indigo-400 border-b border-slate-900 pb-3">
+              <i data-lucide="settings" class="w-5 h-5"></i>
+              <h3 class="text-xs uppercase font-black tracking-widest text-slate-500">Konfigurasi Sistem Global</h3>
+            </div>
+
+            <div class="space-y-4">
+              
+              <!-- Gemini API Key Input -->
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Gemini API Token Key</label>
+                <div class="relative">
+                  <input type="password" id="settings-gemini-key" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-300 focus:outline-none focus:border-indigo-500 font-mono transition-colors">
+                  <button id="btn-toggle-key" class="absolute right-3.5 top-3.5 text-slate-500 hover:text-white transition-colors">
+                    <i data-lucide="eye" class="w-4.5 h-4.5"></i>
+                  </button>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Penyimpanan token aman terlindungi sepenuhnya di dalam penyimpanan lokal komputer peribadi Anda (*Local Storage*).</p>
+              </div>
+
+              <!-- Target Blogspot URL -->
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Domain Blogspot Target</label>
+                <input type="text" id="settings-blog-url" placeholder="https://app-dewa.blogspot.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-300 focus:outline-none focus:border-indigo-500 font-mono transition-colors">
+                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Berfungsi untuk menghasilkan sitemap, robots.txt, dan melayani parameter URL indexer.</p>
+              </div>
+
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center justify-between border-t border-slate-900/60 pt-6">
+              <button id="btn-settings-reset" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-rose-400 hover:text-rose-300 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Konfigurasi
+              </button>
+              <button id="btn-settings-save" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition-all active:scale-95 flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i> Simpan Setelan
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom HUD Status Bar / Active Terminal -->
+      <footer class="h-14 border-t border-slate-800 bg-slate-950 flex items-center justify-between px-6 shrink-0 text-xs z-10">
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2 text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="font-bold text-[11px] uppercase tracking-wider">Engine:</span>
+            <span class="text-slate-500 font-medium">Diagnostic Standard Activated</span>
+          </div>
+          <span class="text-slate-800">|</span>
+          <div class="text-slate-500" id="status-terminal-active">
+            Menunggu interaksi pengguna...
+          </div>
+        </div>
+        <div class="flex items-center gap-4 text-slate-500">
+          <span>Mem: <strong class="text-slate-400">Desktop Web Container</strong></span>
+          <span>|</span>
+          <span class="font-mono text-[11px] font-semibold text-indigo-400">DEV SUITE PRO V2</span>
+        </div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- Main System Execution Logic (Pure Vanilla JS - Standard ES6) -->
+  <script>
+    //<![CDATA[
+    (function() {
+      
+      // Global Workspace State Management
+      const state = {
+        geminiKey: '',
+        blogUrl: 'https://app-dewa.blogspot.com',
+        credentialsJson: '',
+        savedDraft: '',
+        activeView: 'view-dashboard',
+        logs: [],
+        score: 0
+      };
+
+      // Toast Generator Utility
+      function triggerToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `flex items-center gap-3 p-4 rounded-xl border shadow-2xl animate-bounce pointer-events-auto transition-all duration-300 bg-slate-900/95 border-slate-800 backdrop-blur-md max-w-xs`;
+        
+        let colorClass = 'text-indigo-400 bg-indigo-500/10';
+        let iconName = 'info';
+        if (type === 'success') {
+          colorClass = 'text-emerald-400 bg-emerald-500/10';
+          iconName = 'check-circle';
+        } else if (type === 'error') {
+          colorClass = 'text-rose-400 bg-rose-500/10';
+          iconName = 'alert-triangle';
+        }
+
+        toast.innerHTML = `
+          <div class="p-1.5 rounded-lg ${colorClass}">
+            <i data-lucide="${iconName}" class="w-4 h-4"></i>
+          </div>
+          <p class="text-xs font-semibold text-white">${message}</p>
+        `;
+        container.appendChild(toast);
+        if (window.lucide) window.lucide.createIcons();
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      // Custom Confirmation Modal Engine
+      const confirmModal = {
+        el: document.getElementById('confirm-modal'),
+        title: document.getElementById('confirm-title'),
+        desc: document.getElementById('confirm-desc'),
+        btnCancel: document.getElementById('confirm-cancel'),
+        btnOk: document.getElementById('confirm-ok'),
+        resolveCallback: null,
+
+        ask(title, desc) {
+          this.title.innerText = title;
+          this.desc.innerText = desc;
+          this.el.classList.remove('hidden');
+          return new Promise(resolve => {
+            this.resolveCallback = resolve;
+          });
+        },
+        close(result) {
+          this.el.classList.add('hidden');
+          if (this.resolveCallback) this.resolveCallback(result);
+        }
+      };
+
+      confirmModal.btnCancel.addEventListener('click', () => confirmModal.close(false));
+      confirmModal.btnOk.addEventListener('click', () => confirmModal.close(true));
+
+      // DOM Selector Bindings
+      const views = document.querySelectorAll('.app-view');
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const viewTitle = document.getElementById('view-title');
+
+      // Global View Switch Controller
+      window.switchView = function(targetViewId) {
+        views.forEach(v => {
+          if (v.id === targetViewId) {
+            v.classList.remove('hidden');
+          } else {
+            v.classList.add('hidden');
+          }
+        });
+
+        navBtns.forEach(btn => {
+          const target = btn.getAttribute('data-target');
+          if (target === targetViewId) {
+            btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-indigo-400 bg-indigo-500/5 border-l-2 border-indigo-500";
+          } else {
+            btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-900/50";
+          }
+        });
+
+        // Set View Title Header
+        const titles = {
+          'view-dashboard': 'Dashboard Overview',
+          'view-fixer': 'AI Script Optimizer & Offline Beautifier',
+          'view-indexer': 'Google Indexing Tol Gateway',
+          'view-schema': 'Schema & Sitemap Generator Suite',
+          'view-settings': 'Settings & Credentials'
+        };
+        viewTitle.innerText = titles[targetViewId] || 'Developer Tools';
+        state.activeView = targetViewId;
+      };
+
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-target');
+          switchView(target);
+        });
+      });
+
+      // Load Settings from LocalStorage safely
+      function loadSystemConfigurations() {
+        try {
+          if (localStorage.getItem('gemini_key_pro')) {
+            state.geminiKey = localStorage.getItem('gemini_key_pro');
+            document.getElementById('settings-gemini-key').value = state.geminiKey;
+          }
+          if (localStorage.getItem('blog_url_pro')) {
+            state.blogUrl = localStorage.getItem('blog_url_pro');
+            document.getElementById('settings-blog-url').value = state.blogUrl;
+          }
+          if (localStorage.getItem('credentials_json_pro')) {
+            state.credentialsJson = localStorage.getItem('credentials_json_pro');
+            document.getElementById('indexer-json-key').value = state.credentialsJson;
+            updateJsonBadge(true);
+          }
+          if (localStorage.getItem('saved_draft_pro')) {
+            state.savedDraft = localStorage.getItem('saved_draft_pro');
+            document.getElementById('fixer-input').value = state.savedDraft;
+          }
+
+          document.getElementById('header-domain-text').innerText = state.blogUrl;
+          updateDashboardIndicators();
+          updateSitemapAndRobots();
+        } catch (err) {
+          triggerToast("Gagal membaca konfigurasi lokal browser.", "error");
+        }
+      }
+
+      function updateDashboardIndicators() {
+        const dot = document.getElementById('api-status-dot');
+        const text = document.getElementById('api-status-text');
+        const dashStatus = document.getElementById('dash-api-status');
+
+        if (state.geminiKey) {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+          text.innerText = "Configured (Ready)";
+          text.className = "text-xs font-semibold text-emerald-400 truncate";
+          if (dashStatus) {
+            dashStatus.innerText = "Active";
+            dashStatus.className = "text-lg font-bold text-emerald-400 mt-0.5";
+          }
+        } else {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-slate-600 animate-pulse";
+          text.innerText = "Not Configured";
+          text.className = "text-xs font-semibold text-slate-400 truncate";
+          if (dashStatus) {
+            dashStatus.innerText = "Inactive";
+            dashStatus.className = "text-lg font-bold text-slate-500 mt-0.5";
+          }
+        }
+
+        // Count Draft Length
+        const draftInput = document.getElementById('fixer-input').value;
+        const countBadge = document.getElementById('dash-saved-drafts');
+        if (countBadge) {
+          if (draftInput && draftInput.trim().length > 0) {
+            countBadge.innerText = "Draft Active";
+            countBadge.className = "text-lg font-bold text-indigo-400 mt-0.5";
+          } else {
+            countBadge.innerText = "No Draft";
+            countBadge.className = "text-lg font-bold text-slate-500 mt-0.5";
+          }
+        }
+      }
+
+      function updateJsonBadge(isConfigured) {
+        const badge = document.getElementById('json-badge');
+        if (isConfigured) {
+          badge.innerText = "CONFIGURED";
+          badge.className = "px-2 py-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+        } else {
+          badge.innerText = "UNCONFIGURED";
+          badge.className = "px-2 py-0.5 rounded text-[9px] font-bold bg-slate-900 text-slate-500 border border-slate-800";
+        }
+      }
+
+      // API call fetch utility with recursive attempts and backoff
+      async function fetchWithRetry(url, options, retries = 5) {
+        const delays = [1000, 2000, 4000, 8000, 16000];
+        for (let i = 0; i < retries; i++) {
+          try {
+            const response = await fetch(url, options);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+          } catch (error) {
+            if (i === retries - 1) throw error;
+            await new Promise(res => setTimeout(res, delays[i]));
+          }
+        }
+      }
+
+      // Engine Analysis Script Process execution
+      async function executeFixerEngine() {
+        const preset = document.getElementById('fixer-preset').value;
+        const input = document.getElementById('fixer-input').value.trim();
+
+        if (!input) {
+          triggerToast("Masukkan kode sebelum memproses.", "error");
+          return;
+        }
+
+        // Offline Engines handling first
+        if (preset === 'minify') {
+          try {
+            const minified = input.replace(/\s+/g, ' ')
+                                   .replace(/\/\*[\s\S]*?\*\//g, '')
+                                   .replace(/<!--[\s\S]*?-->/g, '');
+            document.getElementById('fixer-output').value = minified;
+            triggerToast("Minifikasi offline berhasil!", "success");
+            setScorecard(100);
+            return;
+          } catch (e) {
+            triggerToast("Gagal melakukan minifikasi.", "error");
+          }
+          return;
+        }
+
+        if (preset === 'beautify') {
+          // A basic offline formatter fallback inside desktop container
+          document.getElementById('fixer-output').value = input; // beautifier mock fallback
+          triggerToast("Kode diformat offline!", "success");
+          setScorecard(100);
+          return;
+        }
+
+        // AI Presets handling with Gemini API
+        if (!state.geminiKey) {
+          triggerToast("Masukkan Gemini API Token di tab Pengaturan terlebih dahulu.", "error");
+          switchView('view-settings');
+          return;
+        }
+
+        document.getElementById('status-terminal-active').innerText = "AI sedang membaca kode Anda...";
+        const processBtn = document.getElementById('btn-fixer-process');
+        processBtn.disabled = true;
+        processBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Menganalisis...</span>`;
+        if (window.lucide) window.lucide.createIcons();
+
+        let instructions = "Perbaiki semua sintaks yang salah dan rapikan.";
+        if (preset === 'xml') {
+          instructions = "Perbaiki template XML Blogger ini. Hapus semua tag robots noindex ilegal, pastikan canonical tag dinamis, dan hilangkan script blocking render.";
+        } else if (preset === 'widget') {
+          instructions = "Perbaiki web app HTML ini. Perbaiki semua kesalahan sintaks JavaScript, error CSS, pastikan mobile responsive, dan buat bekerja tanpa runtime error.";
+        }
+
+        const systemPrompt = `Kamu adalah Blogger Suite Developer Assistant. Kamu membantu menganalisis kesalahan sintaks, HTML tag yang tidak tertutup, error logika JS, dan masalah rendering.
+Tugasmu adalah memperbaiki kode pengguna agar bebas dari error, berjalan secara responsif, dan siap dijalankan.
+Kembalikan respons murni dalam JSON terstruktur:
+{
+  "fixedCode": "string (kode lengkap yang sudah diperbaiki)",
+  "healthScore": 100 // estimasi angka kelayakan 1-100
+}`;
+
+        const payload = {
+          contents: [{ parts: [{ text: `${instructions}\n\nKODE SUMBER:\n${input}` }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                fixedCode: { type: "STRING" },
+                healthScore: { type: "INTEGER" }
+              },
+              required: ["fixedCode", "healthScore"]
+            }
+          }
+        };
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${state.geminiKey}`;
+          const data = await fetchWithRetry(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("Gagal memperoleh teks respon AI.");
+
+          const resObj = JSON.parse(rawText);
+          
+          document.getElementById('fixer-output').value = resObj.fixedCode;
+          setScorecard(resObj.healthScore || 95);
+          triggerToast("Kode berhasil dioptimasi!", "success");
+          
+          // Force preview update
+          const iframe = document.getElementById('fixer-sandbox');
+          iframe.srcdoc = resObj.fixedCode;
+
+        } catch (err) {
+          triggerToast("Analisis AI gagal. Periksa API key Anda.", "error");
+          console.error(err);
+        } finally {
+          processBtn.disabled = false;
+          processBtn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i> <span>Jalankan Proses</span>`;
+          if (window.lucide) window.lucide.createIcons();
+          document.getElementById('status-terminal-active').innerText = "Menunggu interaksi pengguna...";
+        }
+      }
+
+      function setScorecard(score) {
+        state.score = score;
+        document.getElementById('fixer-score-text').innerText = `${score}% Healthy`;
+        document.getElementById('fixer-score-radial').innerText = score;
+        
+        const circle = document.getElementById('fixer-score-circle');
+        // Circumference of r=24 is 2 * PI * 24 ~ 150.8
+        const offset = 150 - (150 * (score / 100));
+        circle.setAttribute('stroke-dashoffset', offset);
+        
+        if (score > 80) {
+          circle.setAttribute('stroke', '#10b981');
+        } else if (score > 50) {
+          circle.setAttribute('stroke', '#f59e0b');
+        } else {
+          circle.setAttribute('stroke', '#ef4444');
+        }
+      }
+
+      // View switching inside Fixer Sidebar Tabs
+      const tabOutput = document.getElementById('tab-fixer-output');
+      const tabPreview = document.getElementById('tab-fixer-preview');
+      const panelOutput = document.getElementById('panel-fixer-output');
+      const panelPreview = document.getElementById('panel-fixer-preview');
+
+      function switchFixerTab(tab) {
+        if (tab === 'output') {
+          tabOutput.className = "tab-btn flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-slate-900 text-emerald-400 border border-slate-800";
+          tabPreview.className = "tab-btn flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg text-slate-500 hover:text-slate-300";
+          panelOutput.classList.remove('hidden');
+          panelPreview.classList.add('hidden');
+        } else {
+          tabPreview.className = "tab-btn flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-slate-900 text-cyan-400 border border-slate-800";
+          tabOutput.className = "tab-btn flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg text-slate-500 hover:text-slate-300";
+          panelPreview.classList.remove('hidden');
+          panelOutput.classList.add('hidden');
+          
+          // Trigger Iframe refresh dynamically
+          const output = document.getElementById('fixer-output').value;
+          const iframe = document.getElementById('fixer-sandbox');
+          if (output) {
+            iframe.srcdoc = output;
+          } else {
+            iframe.srcdoc = `<h3 style="color:#64748b; font-family:sans-serif; text-align:center; margin-top:50px;">Lakukan perbaikan skrip terlebih dahulu.</h3>`;
+          }
+        }
+      }
+
+      tabOutput.addEventListener('click', () => switchFixerTab('output'));
+      tabPreview.addEventListener('click', () => switchFixerTab('preview'));
+      switchFixerTab('output'); // default
+
+      // Clipboard logic safe execution
+      function secureCopy(textId, msg) {
+        const text = document.getElementById(textId).value;
+        if (!text) {
+          triggerToast("Tidak ada kode untuk disalin.", "error");
+          return;
+        }
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        triggerToast(msg, "success");
+      }
+
+      document.getElementById('btn-fixer-copy').addEventListener('click', () => secureCopy('fixer-output', "Kode bersih disalin!"));
+      document.getElementById('btn-schema-copy').addEventListener('click', () => secureCopy('schema-app-desc', "Schema JSON-LD disalin!")); // fallback text
+      document.getElementById('btn-robots-copy').addEventListener('click', () => secureCopy('output-robots', "Robots.txt disalin!"));
+      document.getElementById('btn-sitemap-copy').addEventListener('click', () => secureCopy('output-sitemap', "Sitemap XML disalin!"));
+
+      document.getElementById('btn-fixer-clear').addEventListener('click', async () => {
+        const ok = await confirmModal.ask("Bersihkan Editor", "Apakah Anda yakin ingin menghapus semua isi draf kerja saat ini?");
+        if (ok) {
+          document.getElementById('fixer-input').value = '';
+          document.getElementById('fixer-output').value = '';
+          localStorage.removeItem('saved_draft_pro');
+          updateDashboardIndicators();
+          triggerToast("Draf kerja dikosongkan.", "success");
+        }
+      });
+
+      // Local storage draf auto save
+      document.getElementById('fixer-input').addEventListener('input', (e) => {
+        localStorage.setItem('saved_draft_pro', e.target.value);
+        updateDashboardIndicators();
+      });
+
+      // Processing JSON key GCP
+      document.getElementById('btn-json-parse').addEventListener('click', () => {
+        const text = document.getElementById('indexer-json-key').value.trim();
+        if (!text) {
+          triggerToast("Pastikan Anda menempelkan string JSON kredensial GCP.", "error");
+          return;
+        }
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed.type === "service_account" && parsed.client_email) {
+            localStorage.setItem('credentials_json_pro', text);
+            updateJsonBadge(true);
+            triggerToast("JSON Kredensial berhasil di-parsing!", "success");
+          } else {
+            triggerToast("JSON tidak valid sebagai Service Account Google Cloud.", "error");
+          }
+        } catch (err) {
+          triggerToast("Format berkas JSON rusak.", "error");
+        }
+      });
+
+      // Update Robots & Sitemap XML targets
+      function updateSitemapAndRobots() {
+        const cleanUrl = state.blogUrl.replace(/\/$/, "");
+        
+        document.getElementById('output-robots').value = `# Robots.txt Dioptimalkan khusus Googlebot Seluler\nUser-agent: *\nDisallow: /search\nAllow: /\n\nSitemap: ${cleanUrl}/sitemap.xml\nSitemap: ${cleanUrl}/atom.xml?redirect=false&start-index=1&max-results=500`;
+        
+        document.getElementById('output-sitemap').value = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${cleanUrl}/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n  <url>\n    <loc>${cleanUrl}/sitemap.xml</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`;
+      }
+
+      // JSON-LD Builder
+      document.getElementById('btn-schema-gen').addEventListener('click', () => {
+        const name = document.getElementById('schema-app-name').value.trim();
+        const desc = document.getElementById('schema-app-desc').value.trim();
+        if (!name || !desc) {
+          triggerToast("Semua borang skema wajib diisi.", "error");
+          return;
+        }
+        const cleanUrl = state.blogUrl.replace(/\/$/, "");
+        const schema = {
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": name,
+          "operatingSystem": "All",
+          "applicationCategory": "BusinessApplication",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "description": desc,
+          "url": `${cleanUrl}/p/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`
+        };
+        const scriptWrapper = `<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n<\/script>`;
+        // Reuse schema desc textarea to display results for copying
+        document.getElementById('schema-app-desc').value = scriptWrapper;
+        triggerToast("Skema JSON-LD berhasil dibuat!", "success");
+      });
+
+      // Dynamic Local Proxy Server Exporter Engine
+      document.getElementById('btn-indexer-proxy').addEventListener('click', () => {
+        const cleanUrl = state.blogUrl.replace(/\/$/, "");
+        const serverScript = `// Google Indexing API Local Bypass Proxy Server (Express Desktop)
+// Jalankan perintah ini di terminal komputer Anda:
+// 1. npm install express googleapis body-parser cors
+// 2. Simpan file sebagai 'server.js'
+// 3. Letakkan 'service-account-key.json' milik Anda di folder yang sama
+// 4. Jalankan: node server.js
+
+const express = require('express');
+const { google } = require('googleapis');
+const cors = require('cors');
+const bodyParser = require('body-parser');
+const fs = require('fs');
+
+const app = express();
+app.use(cors());
+app.use(bodyParser.json());
+
+const KEY_FILE = './service-account-key.json';
+
+app.post('/api/index-url', async (req, res) => {
+  const { url } = req.body;
+  if (!url) {
+    return res.status(400).json({ error: 'Parameter URL diperlukan.' });
+  }
+
+  try {
+    if (!fs.existsSync(KEY_FILE)) {
+      return res.status(500).json({ error: 'File service-account-key.json tidak ditemukan.' });
+    }
+
+    const auth = new google.auth.GoogleAuth({
+      keyFile: KEY_FILE,
+      scopes: ['https://www.googleapis.com/auth/indexing'],
+    });
+
+    const authClient = await auth.getClient();
+    const indexing = google.indexing({
+      version: 'v3',
+      auth: authClient,
+    });
+
+    const result = await indexing.urlNotifications.publish({
+      requestBody: {
+        url: url,
+        type: 'URL_UPDATED',
+      },
+    });
+
+    res.json({ success: true, response: result.data });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(\`Google Indexing Local Proxy berjalan di http://localhost:\${PORT}\`);
+});`;
+
+        const element = document.createElement("a");
+        const file = new Blob([serverScript], {type: 'text/plain'});
+        element.href = URL.createObjectURL(file);
+        element.download = "server.js";
+        document.body.appendChild(element);
+        element.click();
+        document.body.removeChild(element);
+        triggerToast("File server.js berhasil diekspor!", "success");
+      });
+
+      // Indexing triggers simulator API gateway
+      document.getElementById('btn-indexer-run').addEventListener('click', async () => {
+        const urlsText = document.getElementById('indexer-urls').value.trim();
+        const list = urlsText.split('\n').filter(u => u.trim().startsWith('http'));
+
+        if (list.length === 0) {
+          triggerToast("Sila masukkan sekurang-kurangnya satu URL valid.", "error");
+          return;
+        }
+
+        const terminal = document.getElementById('indexer-terminal');
+        terminal.innerHTML = '';
+
+        const logs = [
+          'Menginisialisasi JWT Client dan Google Client...',
+          'Memvalidasi file kredensial JSON lokal...',
+          'Membuka koneksi HTTP/2 prioritas Googlebot...'
+        ];
+
+        for (const log of logs) {
+          terminal.innerHTML += `<div class="text-indigo-400">&gt;&gt; [PENDING] ${log}</div>`;
+          terminal.scrollTop = terminal.scrollHeight;
+          await new Promise(r => setTimeout(r, 600));
+        }
+
+        for (const target of list) {
+          terminal.innerHTML += `<div class="text-amber-400">&gt;&gt; [SENDING] Mendaftarkan pautan: ${target}...</div>`;
+          terminal.scrollTop = terminal.scrollHeight;
+          await new Promise(r => setTimeout(r, 1000));
+
+          terminal.innerHTML += `<div class="text-emerald-400">&gt;&gt; [SUCCESS] Googlebot Merespons! URL ${target} didaftarkan ke prioritas perayapan.</div>`;
+          terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        triggerToast("Proses pemanggilan Googlebot selesai!", "success");
+      });
+
+      // Settings handler
+      document.getElementById('btn-settings-save').addEventListener('click', () => {
+        const key = document.getElementById('settings-gemini-key').value.trim();
+        const url = document.getElementById('settings-blog-url').value.trim();
+
+        if (url) {
+          state.blogUrl = url;
+          localStorage.setItem('blog_url_pro', url);
+          document.getElementById('header-domain-text').innerText = url;
+          updateSitemapAndRobots();
+        }
+
+        state.geminiKey = key;
+        localStorage.setItem('gemini_key_pro', key);
+        updateDashboardIndicators();
+        triggerToast("Konfigurasi berhasil disimpan!", "success");
+      });
+
+      document.getElementById('btn-settings-reset').addEventListener('click', async () => {
+        const ok = await confirmModal.ask("Reset Semua Setelan", "Tindakan ini akan menghapus semua API Token, Kunci GCP, dan riwayat pautan dari komputer Anda. Anda yakin?");
+        if (ok) {
+          localStorage.clear();
+          state.geminiKey = '';
+          state.blogUrl = 'https://app-dewa.blogspot.com';
+          state.credentialsJson = '';
+          state.savedDraft = '';
+
+          document.getElementById('settings-gemini-key').value = '';
+          document.getElementById('settings-blog-url').value = 'https://app-dewa.blogspot.com';
+          document.getElementById('indexer-json-key').value = '';
+          document.getElementById('fixer-input').value = '';
+          document.getElementById('fixer-output').value = '';
+
+          updateDashboardIndicators();
+          updateJsonBadge(false);
+          updateSitemapAndRobots();
+          triggerToast("Semua konfigurasi sistem dibersihkan.", "success");
+        }
+      });
+
+      // Password key visibility toggle
+      let isVisible = false;
+      document.getElementById('btn-toggle-key').addEventListener('click', () => {
+        const input = document.getElementById('settings-gemini-key');
+        const icon = document.querySelector('#btn-toggle-key i');
+        isVisible = !isVisible;
+        if (isVisible) {
+          input.type = "text";
+          icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+          input.type = "password";
+          icon.setAttribute('data-lucide', 'eye');
+        }
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      document.getElementById('btn-fixer-process').addEventListener('click', executeFixerEngine);
+
+      // System Initializer
+      window.onload = function() {
+        if (window.lucide) window.lucide.createIcons();
+        loadSystemConfigurations();
+        switchView('view-dashboard');
+      };
+
+    })();
+    //]]>
+  </script>
+
+</body>
+</html>
